@@ -5,16 +5,21 @@ Shown to the user during provider setup.
 
 ## What is sent externally (default design)
 
-| Destination              | Data sent                                                                                  |
-| ------------------------ | ------------------------------------------------------------------------------------------ |
-| Speech provider          | Audio from sources explicitly enabled during the session                                   |
-| Question/answer provider | Bounded transcript context, questions, relevant symbol vocabulary, retrieved code excerpts |
-| Embedding provider       | **None** — embeddings run locally                                                          |
-| Application backend      | **None**                                                                                   |
+| Destination              | Data sent                                                                                                                                                         |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Speech provider          | Audio from sources explicitly enabled during the session                                                                                                          |
+| Question/answer provider | Bounded transcript context, questions, relevant symbol vocabulary, retrieved code excerpts, stack profile (names and versions of platforms, plugins and packages) |
+| Embedding provider       | **None** — embeddings run locally                                                                                                                                 |
+| Application backend      | **None**                                                                                                                                                          |
 
 A later cloud-indexing mode is an explicit configuration change with its own documented handling.
 Local deletion cannot promise deletion from a provider's independent logs; provider-side
 retention settings are configured deliberately and documented per account.
+
+For Claude: the default model, Claude Opus 5.6, requires an account with 30-day data retention.
+If Claude declines a request, the API retries it on another Claude model within the same call. The
+stack profile and instructions are cached by the provider for up to an hour to shorten the wait.
+`ccask --dry-run` prints what would be sent, without sending it.
 
 ## What is stored locally
 

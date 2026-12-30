@@ -11,6 +11,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@call-copilot/contracts": "workspace:*",
     "@call-copilot/indexer": "workspace:*"
   },
   "devDependencies": {

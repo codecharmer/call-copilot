@@ -15,9 +15,9 @@ pnpm + Turborepo monorepo. `apps/desktop` is the Electron shell (main-process or
 React renderer). `packages/contracts` is the types-only vocabulary every process shares.
 `packages/indexer` runs in a Node utility process (discovery, secret filter, tree-sitter chunks,
 local embeddings, atomic index generations). `packages/retrieval` builds the evidence pack from
-SQLite FTS5 + vectors. `packages/providers` wraps Deepgram / OpenAI (or Anthropic) behind the
+SQLite FTS5 + vectors. `packages/providers` wraps Claude for answers (Deepgram for speech comes later) behind the
 contracts. `packages/eval` holds the evaluation corpus and replay harness. `apps/cli` holds
-diagnostic tools, not product surfaces: `ccsearch` queries the keyword index, and `ccinspect` runs the indexer against a real folder and prints what
+diagnostic tools, not product surfaces: `ccask` asks Claude a typed question, `ccsearch` queries the keyword index, and `ccinspect` runs the indexer against a real folder and prints what
 happened, which is how the ingestion core gets exercised outside synthetic test fixtures.
 `spikes/01-audio-capture` is a throwaway platform experiment; `spikes/02-index-packaging` is a thin
 benchmark over the real indexer and retrieval packages.
@@ -45,11 +45,12 @@ Strict TypeScript from `tsconfig.base.json`; do not loosen it per package.
 
 Early **Phase 1**. The repository ingestion core is built and tested: discovery, ignore rules,
 default exclusions, secret redaction, line handling, chunking, identifier splitting, generation
-manifests. Keyword search (`packages/retrieval`) works through `ccsearch`. No UI, no audio, no
-providers yet.
+manifests. Keyword search (`packages/retrieval`) works through `ccsearch`, and cited
+answers and recommendations from Claude work through `ccask` (macOS only: the key is read from
+Keychain). No UI, no audio yet.
 
 Platform order changed to Mac first on 2026-12-30 ([ADR 0008](docs/adr/0008-mac-first-individual-engineer.md)).
 [CI](.github/workflows/ci.yml) still runs on `windows-latest` and `macos-latest`; native
-dependencies land one CI-gated commit at a time. Next: stack profile, then cited answers and
-recommendations for typed questions; the Mac audio spike can run in parallel.
+dependencies land one CI-gated commit at a time. Next: measure answer speed and quality on a
+real repository, then the Mac audio spike.
 See [docs/ROADMAP.md](docs/ROADMAP.md).

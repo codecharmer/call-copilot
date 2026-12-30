@@ -42,6 +42,25 @@ After `pnpm build`, `pnpm exec ccinspect <path>` also works (pnpm generates a `.
 - **Exit code is 1 only when the given path cannot be resolved as a directory.** Finding excluded
   files or secrets in a normal run is not a CLI failure.
 
+## ccask
+
+Asks Claude a typed question, or describes a problem and gets a recommendation that fits the
+project's stack. It prints the answer as it arrives, then the files it cites and the timings.
+
+**This sends code.** Each question sends up to about 6,000 tokens of excerpts and the stack profile
+to Anthropic. Detected secrets are redacted first, but detection is not perfect. Add `--dry-run` to
+see what would be sent without sending it.
+
+Save your Claude API key in the macOS Keychain once. The command asks for the key, so it never
+appears in your shell history:
+
+```bash
+security add-generic-password -U -a "$USER" -s call-copilot-claude -w
+node apps/cli/dist/ask.js <path-to-a-repository> "where is authentication enforced?"
+```
+
+`--prefer` works as in `ccsearch`. Repeat `--model` to compare models on the same questions.
+
 ## ccsearch
 
 Asks the local keyword index a question and prints the code it finds, with timings. It makes no

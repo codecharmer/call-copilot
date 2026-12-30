@@ -13,3 +13,8 @@ Not built yet: incremental refresh, git snapshots, meaning-based search, relatio
 packs and citation validation. Keyword search misses questions that share no words with the code.
 
 Try it with `ccsearch` in [apps/cli](../../apps/cli/README.md).
+
+`RepositoryIndex.stack()` returns the stack profile: runtimes, platforms, WordPress plugins and
+themes, and npm, Composer and pip dependencies, each with the file it came from and whether its
+version is installed or only declared. `buildEvidence` picks excerpts for one question within a
+token budget.

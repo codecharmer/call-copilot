@@ -5,6 +5,7 @@
  * path and lines it was read from, so it can be cited as is.
  */
 
+import type { StackFact } from '@call-copilot/contracts';
 import { queryTerms } from '@call-copilot/indexer';
 
 import { INDEX_SCHEMA_VERSION } from './build.js';
@@ -18,6 +19,7 @@ export type SearchHit = {
   readonly startLine: number;
   readonly endLine: number;
   readonly language: string;
+  readonly symbols: readonly string[];
   readonly estimatedTokens: number;
   readonly text: string;
   /** Higher is better. Only comparable within one search. */
@@ -66,13 +68,18 @@ type Row = {
   start_line: number;
   end_line: number;
   language: string;
+  symbols: string;
   tokens: number;
   text: string;
   rank: number;
 };
 
+/** The file was written by another version; building it again fixes it. */
+export class UnsupportedIndexError extends Error {}
+
 export class RepositoryIndex {
   readonly generationId: string;
+  readonly repositoryId: string;
   /** Set when the index does not cover the whole repository. */
   readonly incomplete: string | undefined;
   readonly #db: Database;
@@ -82,11 +89,12 @@ export class RepositoryIndex {
     try {
       const schema = this.#meta('schema');
       if (schema !== INDEX_SCHEMA_VERSION) {
-        throw new Error(
+        throw new UnsupportedIndexError(
           `Index format ${schema ?? 'unknown'} is not supported; rebuild it (expected ${INDEX_SCHEMA_VERSION}).`,
         );
       }
       this.generationId = this.#meta('generation') ?? '';
+      this.repositoryId = this.#meta('root') ?? '';
       this.incomplete = this.#meta('incomplete');
     } catch (error) {
       this.#db.close();
@@ -103,7 +111,7 @@ export class RepositoryIndex {
 
     const rows = this.#db
       .prepare(
-        `SELECT c.id, c.path, c.file_hash, c.start_line, c.end_line, c.language, c.tokens, c.text, f.rank
+        `SELECT c.id, c.path, c.file_hash, c.start_line, c.end_line, c.language, c.symbols, c.tokens, c.text, f.rank
          FROM (
            SELECT rowid, bm25(chunk_fts, ${WEIGHTS}) AS rank
            FROM chunk_fts WHERE chunk_fts MATCH ? ORDER BY rank LIMIT ${CANDIDATES}
@@ -132,6 +140,7 @@ export class RepositoryIndex {
         startLine: row.start_line,
         endLine: row.end_line,
         language: row.language,
+        symbols: row.symbols.split(' ').filter((s) => s.length > 0),
         estimatedTokens: row.tokens,
         text: row.text,
         score,
@@ -139,6 +148,14 @@ export class RepositoryIndex {
       if (hits.length >= limit) break;
     }
     return hits;
+  }
+
+  /** Technologies the project declares, most identifying first. */
+  stack(): StackFact[] {
+    const rows = this.#db.prepare('SELECT fact FROM stack ORDER BY position').all() as {
+      fact: string;
+    }[];
+    return rows.map((row) => JSON.parse(row.fact) as StackFact);
   }
 
   close(): void {

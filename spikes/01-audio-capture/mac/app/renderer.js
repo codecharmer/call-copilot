@@ -244,6 +244,11 @@ async function guided(session) {
     ...(checks.otherSoundWasPlaying
       ? ['Something else was playing, which can spoil the result.']
       : []),
+    ...(checks.micDead
+      ? [
+          'The microphone sent pure silence. Open the laptop lid or pick another input in Sound settings.',
+        ]
+      : []),
     `Levels saved to ${file}`,
   ]);
   $('settings').hidden = checks.callAudioCaptured && checks.micCaptured;

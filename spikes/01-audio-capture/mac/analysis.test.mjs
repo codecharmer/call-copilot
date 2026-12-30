@@ -49,7 +49,11 @@ test('a dead call stream fails', () => {
 test('a dead microphone fails', () => {
   const phases = good();
   for (const phase of Object.values(phases)) phase.mic = m([]);
-  assert.equal(judge(phases).micCaptured, false);
+  const checks = judge(phases);
+  assert.equal(checks.micCaptured, false);
+  assert.equal(checks.micDead, true);
+  // Silence is not evidence that call sound stays out of the microphone.
+  assert.equal(checks.callStaysOutOfMic, false);
 });
 
 test('one mixed stream posing as two fails both separation checks', () => {

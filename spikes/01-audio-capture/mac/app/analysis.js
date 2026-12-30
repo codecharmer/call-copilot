@@ -54,6 +54,9 @@ export function judge(phases) {
   const callHeardLoud = rise(loudTone, 'call', 'tone1000Db') >= 20;
   const callHeardQuiet = rise(quietTone, 'call', 'tone1700Db') >= 15;
   const micHeardVoice = rise(speaking, 'mic', 'rmsDb') >= 10;
+  // A real microphone always has some noise. Exact zeros mean the device is off, muted, or shut
+  // inside a closed laptop, even though macOS reports a live, permitted track.
+  const micDead = Object.values(phases).every((phase) => phase.mic.exactZeroShare === 1);
   const otherSound = speaking.call.rmsDb > -60 || quiet.call.rmsDb > -60;
   return {
     callAudioCaptured: callHeardLoud && callHeardQuiet,
@@ -61,7 +64,8 @@ export function judge(phases) {
     // Your voice is on the mic and not on the call source.
     voiceStaysOutOfCall: micHeardVoice && speaking.call.rmsDb < -60,
     // Sound the call source has, but too soft to reach the mic, is not on the mic source.
-    callStaysOutOfMic: callHeardQuiet && rise(quietTone, 'mic', 'tone1700Db') < 10,
+    callStaysOutOfMic: !micDead && callHeardQuiet && rise(quietTone, 'mic', 'tone1700Db') < 10,
+    micDead,
     // Context, not failures.
     speakerBleedIntoMicDb: rise(loudTone, 'mic', 'tone1000Db'),
     otherSoundWasPlaying: otherSound,

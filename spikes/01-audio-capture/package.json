@@ -5,6 +5,8 @@
   "type": "module",
   "description": "Phase 0 spike: audio-capture. Throwaway; see README.md.",
   "scripts": {
-    "typecheck": "node -e \"\""
+    "typecheck": "node -e \"\"",
+    "test": "node --test mac/analysis.test.mjs",
+    "capture:mac": "node mac/package-mac.mjs"
   }
 }

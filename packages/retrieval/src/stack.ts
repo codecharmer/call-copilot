@@ -15,7 +15,7 @@ type Draft = Omit<StackFact, 'factId'>;
 
 const MAX_LOCKFILE_BYTES = 30 * 1024 * 1024;
 /** Keeps the profile small enough to send with every question. */
-const MAX_FACTS = 250;
+const MAX_FACTS = 400;
 
 /** Development tools worth knowing about; the rest is noise in a call. */
 const NOTABLE_DEV =
@@ -63,6 +63,8 @@ function header(text: string, key: string): string | undefined {
 export class StackCollector {
   readonly #root: string;
   readonly #drafts: Draft[] = [];
+  /** Facts left out by the size limit, set by `facts()`. Callers must report it. */
+  omitted = 0;
 
   constructor(root: string) {
     this.#root = root;
@@ -87,22 +89,22 @@ export class StackCollector {
   facts(): StackFact[] {
     const seen = new Set<string>();
     const depth = (d: Draft): number => d.path.split('/').length;
-    return this.#drafts
+    const unique = this.#drafts
       .sort(
         (a, b) =>
           KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) ||
           depth(a) - depth(b) ||
-          (a.name < b.name ? -1 : a.name > b.name ? 1 : 0) ||
-          (a.path < b.path ? -1 : 1),
+          (a.path < b.path ? -1 : a.path > b.path ? 1 : 0) ||
+          (a.name < b.name ? -1 : 1),
       )
       .filter((d) => {
         const key = `${d.kind}\0${d.name}\0${d.version ?? ''}`;
         if (seen.has(key)) return false;
         seen.add(key);
         return true;
-      })
-      .slice(0, MAX_FACTS)
-      .map((d, i) => ({ factId: `T${i + 1}`, ...d }));
+      });
+    this.omitted = Math.max(0, unique.length - MAX_FACTS);
+    return unique.slice(0, MAX_FACTS).map((d, i) => ({ factId: `T${i + 1}`, ...d }));
   }
 
   #add(draft: Draft): void {

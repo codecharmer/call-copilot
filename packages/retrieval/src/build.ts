@@ -47,6 +47,8 @@ export type BuildResult = {
   readonly skipped: number;
   readonly redactions: number;
   readonly stackFacts: number;
+  /** Stack facts dropped by the size limit; never hide a non-zero value. */
+  readonly stackFactsOmitted: number;
   /** Set when discovery hit its file limit and the index is incomplete. */
   readonly incomplete?: string;
   readonly elapsedMs: number;
@@ -199,6 +201,7 @@ export async function buildIndex(repositoryPath: string, indexPath: string): Pro
     skipped: notIndexed,
     redactions,
     stackFacts,
+    stackFactsOmitted: collector.omitted,
     ...(truncated ? { incomplete: truncated.message } : {}),
     elapsedMs: performance.now() - startedAt,
   };

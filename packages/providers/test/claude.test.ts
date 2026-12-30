@@ -172,8 +172,8 @@ describe('prompt', () => {
     expect(text.match(/<asked>/g)).toHaveLength(1);
   });
 
-  it('labels declared versions', () => {
-    expect(renderStack(stack)).toContain('T1 runtime: PHP >=8.4 (declared)');
+  it('labels declared versions and says where each entry applies', () => {
+    expect(renderStack(stack)).toContain('style.css:\n  T1 runtime: PHP >=8.4 (declared)');
   });
 });
 

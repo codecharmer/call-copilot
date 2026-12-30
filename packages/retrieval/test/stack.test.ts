@@ -58,6 +58,15 @@ it('reads WordPress components, their requirements and the host', async () => {
   ]);
 });
 
+it('counts what the size limit drops', async () => {
+  const deps = Object.fromEntries(Array.from({ length: 400 }, (_, i) => [`p${i}`, '1.0.0']));
+  write('a/package.json', JSON.stringify({ dependencies: { react: '18.3.1', ...deps } }, null, 2));
+  write('b/package.json', JSON.stringify({ dependencies: { react: '17.0.2' } }));
+  const built = await buildIndex(join(work, 'repo'), join(work, 'i.sqlite'));
+  expect(built.stackFacts).toBe(400);
+  expect(built.stackFactsOmitted).toBe(2);
+});
+
 it('survives broken manifests and changes the generation when a lockfile changes', async () => {
   write('broken/package.json', '{ nope');
   write('package.json', JSON.stringify({ dependencies: { react: '^19.0.0' } }));

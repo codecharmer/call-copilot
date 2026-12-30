@@ -25,6 +25,9 @@ async function build(repository: string, indexPath: string): Promise<RepositoryI
       `${Math.round(built.elapsedMs)} ms; ${built.skipped} skipped, ` +
       `${built.redactions} possible secrets redacted.`,
   );
+  if (built.stackFactsOmitted > 0) {
+    console.log(`!! ${built.stackFactsOmitted} stack facts left out by the size limit.`);
+  }
   return new RepositoryIndex(indexPath);
 }
 

@@ -1,6 +1,6 @@
 # 0003 — Windows first, macOS second; clone-and-run on both
 
-Status: Accepted · 2026-09-17 · Deviates from [DESIGN.md](../DESIGN.md) §2
+Status: Platform order superseded by [0008](0008-mac-first-individual-engineer.md); clone-and-run rules still apply · 2026-09-17 · Deviates from [DESIGN.md](../DESIGN.md) §2
 
 ## Context
 

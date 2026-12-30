@@ -17,22 +17,24 @@ import { buildIndex, RepositoryIndex } from '@call-copilot/retrieval';
 const USAGE = `ccsearch — search a repository with the local keyword index.
 
 Usage:
-  ccsearch <path> "<question>" ["<question>" ...] [--rebuild] [--index FILE] [--limit N] [--text]
+  ccsearch <path> "<question>" ["<question>" ...] [--rebuild] [--index FILE] [--limit N]
+           [--prefer PATH] [--text]
 
 Options:
   --rebuild      Index the repository again first. Needed after files change.
-  --index FILE   Where the index is stored (default: your user cache folder).
+  --index FILE   Where the index is stored (default: your app-data folder).
   --limit N      Results per question (default 10).
+  --prefer PATH  Rank paths starting with PATH higher. Repeat for several.
   --text         Print the matching code as well as its location.
 `;
 
 function defaultIndexPath(repository: string): string {
   const base =
     process.platform === 'win32'
-      ? (process.env['LOCALAPPDATA'] ?? join(homedir(), 'AppData', 'Local'))
+      ? (process.env['APPDATA'] ?? join(homedir(), 'AppData', 'Roaming'))
       : process.platform === 'darwin'
-        ? join(homedir(), 'Library', 'Caches')
-        : (process.env['XDG_CACHE_HOME'] ?? join(homedir(), '.cache'));
+        ? join(homedir(), 'Library', 'Application Support')
+        : (process.env['XDG_DATA_HOME'] ?? join(homedir(), '.local', 'share'));
   const name = createHash('sha256').update(resolve(repository)).digest('hex').slice(0, 16);
   return join(base, 'call-copilot', `${name}.sqlite`);
 }
@@ -44,6 +46,7 @@ async function main(): Promise<void> {
       rebuild: { type: 'boolean', default: false },
       index: { type: 'string' },
       limit: { type: 'string', default: '10' },
+      prefer: { type: 'string', multiple: true, default: [] },
       text: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
     },
@@ -72,7 +75,7 @@ async function main(): Promise<void> {
     if (index.incomplete) console.log(`!! INCOMPLETE: ${index.incomplete}`);
     for (const question of questions) {
       const startedAt = performance.now();
-      const hits = index.search(question, { limit });
+      const hits = index.search(question, { limit, prefer: values.prefer });
       const elapsed = performance.now() - startedAt;
       console.log(`\n${question}  (${elapsed.toFixed(1)} ms)`);
       if (hits.length === 0) console.log('  Nothing found.');

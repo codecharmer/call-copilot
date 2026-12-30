@@ -2,7 +2,7 @@
   "name": "call-copilot",
   "version": "0.0.1",
   "private": true,
-  "description": "Codebase Call Copilot — a desktop app (Windows first, macOS second) that listens during a technical call, detects questions about a selected repository, and streams a short answer grounded in the actual code.",
+  "description": "Codebase Call Copilot — a desktop app (Mac first, Windows second) that listens during a technical call, detects questions about a selected repository, and streams a short answer grounded in the actual code.",
   "license": "UNLICENSED",
   "packageManager": "pnpm@9.15.4",
   "engines": {

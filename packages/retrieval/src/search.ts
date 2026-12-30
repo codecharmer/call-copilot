@@ -28,12 +28,19 @@ export type SearchOptions = {
   readonly limit?: number;
   /** At most this many hits from one file, so one large file cannot fill the list. */
   readonly perFile?: number;
+  /**
+   * Path prefixes holding the team's own code, e.g. `plugins/acme-`. Many
+   * repositories check in third-party code too; without this, a large vendor
+   * plugin that uses the same words outranks the team's implementation.
+   */
+  readonly prefer?: readonly string[];
 };
 
 /** BM25 column weights: path, symbols, body, split. A definition outranks a mention. */
 const WEIGHTS = '4.0, 6.0, 1.0, 1.0';
 /** Fetched before reranking. */
-const CANDIDATES = 200;
+const CANDIDATES = 400;
+const PREFERRED_WEIGHT = 1.5;
 
 /** Behaviour questions are answered by implementation first (DESIGN.md §8). */
 function sourceWeight(path: string, language: string): number {
@@ -90,6 +97,7 @@ export class RepositoryIndex {
   search(question: string, options: SearchOptions = {}): SearchHit[] {
     const limit = options.limit ?? 10;
     const perFile = options.perFile ?? 2;
+    const prefer = options.prefer ?? [];
     const terms = queryTerms(question);
     if (terms.length === 0) return [];
 
@@ -104,7 +112,11 @@ export class RepositoryIndex {
       .all(toMatchExpression(terms)) as unknown as Row[];
 
     const ranked = rows
-      .map((row) => ({ row, score: -row.rank * sourceWeight(row.path, row.language) }))
+      .map((row) => {
+        const preferred = prefer.some((prefix) => row.path.startsWith(prefix));
+        const weight = sourceWeight(row.path, row.language) * (preferred ? PREFERRED_WEIGHT : 1);
+        return { row, score: -row.rank * weight };
+      })
       .sort((a, b) => b.score - a.score || (a.row.id < b.row.id ? -1 : 1));
 
     const perFileCount = new Map<string, number>();

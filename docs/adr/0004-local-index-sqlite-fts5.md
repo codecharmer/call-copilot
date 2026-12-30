@@ -21,6 +21,10 @@ store must run inside a packaged Electron app on Windows and macOS with no serve
 - Local embedding model: a small pinned model whose id, checksum, dimensions and preprocessing
   version are recorded on every generation. Licence, download size and RAM are spike outputs.
 
+- The SQLite binding is Node's bundled `node:sqlite` (`packages/retrieval`): no native package to
+  install, FTS5 included. It is still marked experimental in Node 22, and its presence inside a
+  packaged Electron app is not yet verified; spike 02 must confirm it.
+
 ## Consequences
 
 - Indexes are copies of source code stored under the user's app-data directory with restrictive

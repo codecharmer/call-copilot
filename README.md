@@ -6,13 +6,13 @@ answer before the conversation moves on. Think of a live interview copilot whose
 is understanding _your_ codebase.
 
 **Status: early Phase 1.** The repository ingestion core is built and tested (discovery, ignore
-rules, exclusions, secret redaction, chunking, identifier splitting, generation manifests). No
-UI, no audio, no providers yet. The design lives in [docs/DESIGN.md](docs/DESIGN.md).
+rules, exclusions, secret redaction, chunking, identifier splitting, generation manifests), and
+keyword search works from the command line. No UI, no audio, no providers yet. The design lives in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Platforms
 
-Windows 10/11 x64 first, then macOS (universal). See
-[ADR 0003](docs/adr/0003-platform-baseline-windows-first.md).
+macOS first (Intel and Apple silicon), then Windows 10/11 x64. See
+[ADR 0008](docs/adr/0008-mac-first-individual-engineer.md).
 
 ## Getting started (any OS)
 
@@ -25,6 +25,7 @@ pnpm typecheck
 pnpm test
 pnpm build
 node apps/cli/dist/cli.js .   # run the ingestion core against this repo itself
+node apps/cli/dist/search.js . "where are secrets redacted?"
 ```
 
 Requires Node 22 (`.nvmrc` / `.node-version`; use nvm, fnm, or nvm-windows). `corepack enable`

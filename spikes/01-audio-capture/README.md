@@ -8,12 +8,12 @@ Prove that a **packaged** Electron build can capture remote call audio and the u
 as two separately labelled, monotonically timestamped PCM streams, while the user wears
 headphones, without monitoring capture back into the meeting.
 
-## Checklist (run on Windows first, then macOS)
+## Checklist (run on macOS first, then Windows)
 
 - [ ] Record the machine: OS version, CPU, audio devices, headphones model.
 - [ ] Enumerate sources via `desktopCapturer` and `getUserMedia`; label each `me` or `call`.
 - [ ] Windows: system loopback (WASAPI) via `getUserMedia({ audio: { mandatory: { chromeMediaSource: 'desktop' } } })`. Note whether per-application capture is possible or only whole-system output.
-- [ ] macOS: note permission prompts (Screen Recording / Microphone), whether a native helper is required, and OS version tested.
+- [ ] macOS: note permission prompts (Screen Recording / Microphone), and OS version tested. System audio uses Core Audio taps and needs `NSAudioCaptureUsageDescription`; if permission is missing the track arrives already `ended`, with no error.
 - [ ] Write 20–100 ms frames to a bounded queue; dump 30 s of each source to WAV in `samples/`.
 - [ ] **Dead-stream check:** assert non-silent RMS on both sources; a resolved capture promise is not success.
 - [ ] Headphones on: confirm the remote voice is captured and the mic does _not_ contain the remote voice.

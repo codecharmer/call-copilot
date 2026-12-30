@@ -85,6 +85,19 @@ describe('RepositoryIndex.search', () => {
   });
 });
 
+describe('prefer', () => {
+  it('ranks the team’s own code above similar third-party code', async () => {
+    write('plugins/vendor-seo/redirect.php', '<?php\nfunction redirect_country() {}\n');
+    write('plugins/zz-own/geo.php', '<?php\nfunction redirect_country() {}\n// more words here\n');
+    await withIndex((i) => {
+      expect(i.search('redirect country')[0]?.path).toBe('plugins/vendor-seo/redirect.php');
+      expect(i.search('redirect country', { prefer: ['plugins/zz-'] })[0]?.path).toBe(
+        'plugins/zz-own/geo.php',
+      );
+    });
+  });
+});
+
 describe('buildIndex', () => {
   it('never stores a secret value', async () => {
     const key = `AIza${'Sy1234567890abcdefghijklmnopqrstuvw'.slice(0, 35)}`;

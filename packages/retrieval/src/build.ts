@@ -9,7 +9,7 @@
  * implemented yet.
  */
 
-import { mkdirSync, renameSync, rmSync } from 'node:fs';
+import { chmodSync, mkdirSync, renameSync, rmSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 import {
@@ -81,10 +81,13 @@ export async function buildIndex(repositoryPath: string, indexPath: string): Pro
   const { files, skipped, truncated } = await discover(root);
 
   const temporaryPath = `${indexPath}.${process.pid}.tmp`;
-  mkdirSync(dirname(indexPath), { recursive: true });
+  mkdirSync(dirname(indexPath), { recursive: true, mode: 0o700 });
   rmSync(temporaryPath, { force: true });
 
   const db = openDatabase(temporaryPath);
+  // The index holds a copy of the source. No effect on Windows, where the
+  // user's app-data folder is already private.
+  chmodSync(temporaryPath, 0o600);
   const manifest: ManifestEntry[] = [];
   let chunkCount = 0;
   let redactions = 0;

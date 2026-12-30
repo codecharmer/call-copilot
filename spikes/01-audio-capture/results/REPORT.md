@@ -1,6 +1,6 @@
 # Report
 
-## macOS (Intel): both sources captured, headphone run pending
+## macOS (Intel): both sources captured and separate with headphones; real call pending
 
 `pnpm --filter @call-copilot/spike-audio-capture capture:mac` packages a real `.app` from
 [`mac/`](../mac). It opens system output (Electron `loopback`, a Core Audio tap) and the microphone
@@ -8,16 +8,16 @@ as two sources on one audio clock, in 20 ms frames. The guided test plays known 
 separate process, asks the user to talk, and checks that each sound lands on the right source only.
 It keeps sound levels, never audio.
 
-| Check                                                | Outcome                                                                    |
-| ---------------------------------------------------- | -------------------------------------------------------------------------- |
-| Packages on macOS 26.7.4, Intel, Electron 45.8.3     | Pass                                                                       |
-| Measurements, using generated stand-ins for sound    | Pass                                                                       |
-| Real system audio, played by another process         | Pass                                                                       |
-| Real microphone                                      | Pass with a USB microphone; the built-in one is silent with the lid closed |
-| Voice stays out of the call source                   | Pass: call source was exact zeros during speech                            |
-| Call sound stays out of the microphone               | Fail on speakers; headphone run pending                                    |
-| A real call in Zoom, Teams, or Meet, with headphones | Not run yet                                                                |
-| Device change, sleep/wake, 60-minute run             | Not covered yet                                                            |
+| Check                                             | Outcome                                                                    |
+| ------------------------------------------------- | -------------------------------------------------------------------------- |
+| Packages on macOS 26.7.4, Intel, Electron 45.8.3  | Pass                                                                       |
+| Measurements, using generated stand-ins for sound | Pass                                                                       |
+| Real system audio, played by another process      | Pass                                                                       |
+| Real microphone                                   | Pass with a USB microphone; the built-in one is silent with the lid closed |
+| Voice stays out of the call source                | Pass: call source was exact zeros during speech                            |
+| Call sound stays out of the microphone            | Pass with headphones, fail on laptop speakers                              |
+| A real call in Zoom, Teams, or Meet               | Not run yet                                                                |
+| Device change, sleep/wake, 60-minute run          | Not covered yet                                                            |
 
 ### Findings from the first real run
 
@@ -32,6 +32,13 @@ It keeps sound levels, never audio.
 - Both test tones reached the microphone 13.3 dB below their level on the call source (-14.0 to -27.3 dBFS, and -54.0 to -67.3 dBFS). That fits speaker sound picked up through the air, but only a run with headphones can rule out another path.
 - The softer tone was meant to be too soft for a microphone. That assumption was wrong for a sensitive microphone near speakers, so the guided test has to be run with headphones.
 - For the app: expect the remote voice on both sources when the user is on speakers.
+
+### Third real run: Bluetooth headphones, using their microphone
+
+- The loud tone was -14.1 dBFS on the call source and -106.3 dBFS on the microphone, 92 dB lower and no higher than in the quiet phase. On speakers the drop was only 13 dB.
+- Speech reached the microphone at -21 dBFS while the call source stayed at exact zeros.
+- The app showed this run as failed. Its original check used the soft tone, and general noise on the microphone rose by about 13 dB in those seconds. A real leak would have been stronger with the loud tone, which is 40 dB louder, and there was none. The check now requires the loud tone to be at least 40 dB lower on the microphone. Re-scoring all three saved runs gives: closed lid fail, speakers fail, headphones pass.
+- The headset microphone ran at 24 kHz, so the adapter has to resample.
 
 Known limit: `loopback` is everything the Mac plays, not only the meeting app.
 

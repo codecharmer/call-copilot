@@ -1,5 +1,6 @@
 // Pure measurements, so they can be tested without any audio hardware.
 export const FLOOR_DB = -120;
+const MAX_LEAK_DB = -40;
 
 export const toDb = (amplitude) =>
   amplitude > 0 ? Math.max(FLOOR_DB, 20 * Math.log10(amplitude)) : FLOOR_DB;
@@ -57,17 +58,20 @@ export function judge(phases) {
   // A real microphone always has some noise. Exact zeros mean the device is off, muted, or shut
   // inside a closed laptop, even though macOS reports a live, permitted track.
   const micDead = Object.values(phases).every((phase) => phase.mic.exactZeroShare === 1);
+  // How far the loud tone drops between the call source and the microphone. The soft tone is no use
+  // here: ordinary room noise during its few seconds can look like a leak.
+  const leakDb = loudTone.mic.tone1000Db - loudTone.call.tone1000Db;
   const otherSound = speaking.call.rmsDb > -60 || quiet.call.rmsDb > -60;
   return {
     callAudioCaptured: callHeardLoud && callHeardQuiet,
     micCaptured: micHeardVoice,
     // Your voice is on the mic and not on the call source.
     voiceStaysOutOfCall: micHeardVoice && speaking.call.rmsDb < -60,
-    // Sound the call source has, but too soft to reach the mic, is not on the mic source.
-    callStaysOutOfMic: !micDead && callHeardQuiet && rise(quietTone, 'mic', 'tone1700Db') < 10,
+    // On speakers the microphone hears the call through the air; with headphones it should not.
+    callStaysOutOfMic: !micDead && callHeardLoud && leakDb < MAX_LEAK_DB,
     micDead,
     // Context, not failures.
-    speakerBleedIntoMicDb: rise(loudTone, 'mic', 'tone1000Db'),
+    callLeakIntoMicDb: leakDb,
     otherSoundWasPlaying: otherSound,
   };
 }

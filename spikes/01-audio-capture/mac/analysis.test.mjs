@@ -19,7 +19,7 @@ const m = (parts, noise) => measure(signal(parts, noise), RATE, HZ);
 const ROOM = 0.003;
 const good = () => ({
   quiet: { call: m([]), mic: m([], ROOM) },
-  loudTone: { call: m([[1000, 0.2]]), mic: m([[1000, 0.02]], ROOM) },
+  loudTone: { call: m([[1000, 0.2]]), mic: m([], ROOM) },
   quietTone: { call: m([[1700, 0.002]]), mic: m([], ROOM) },
   speaking: { call: m([]), mic: m([[220, 0.1]], ROOM) },
 });
@@ -29,13 +29,20 @@ test('tone level is the peak amplitude in dBFS', () => {
   assert.equal(toneDb(new Float32Array(RATE), 1000, RATE), FLOOR_DB);
 });
 
-test('separate sources pass, with speaker bleed reported but not failed', () => {
+test('separate sources pass, even with a burst of room noise during the soft tone', () => {
   for (let i = 0; i < 10; i++) {
-    const checks = judge(good());
+    const phases = good();
+    phases.quietTone.mic = m([], ROOM * 5);
+    const checks = judge(phases);
     assert.ok(checks.callAudioCaptured && checks.micCaptured);
     assert.ok(checks.voiceStaysOutOfCall && checks.callStaysOutOfMic);
-    assert.ok(checks.speakerBleedIntoMicDb > 10);
   }
+});
+
+test('a microphone that hears the call through speakers fails', () => {
+  const phases = good();
+  phases.loudTone.mic = m([[1000, 0.04]], ROOM);
+  assert.equal(judge(phases).callStaysOutOfMic, false);
 });
 
 test('a dead call stream fails', () => {
@@ -58,7 +65,7 @@ test('a dead microphone fails', () => {
 
 test('one mixed stream posing as two fails both separation checks', () => {
   const phases = good();
-  phases.quietTone.mic = m([[1700, 0.002]], ROOM);
+  phases.loudTone.mic = phases.loudTone.call;
   phases.speaking.call = phases.speaking.mic;
   const checks = judge(phases);
   assert.equal(checks.callStaysOutOfMic, false);

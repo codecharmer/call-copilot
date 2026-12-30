@@ -26,6 +26,9 @@ importers:
       '@call-copilot/indexer':
         specifier: workspace:*
         version: link:../../packages/indexer
+      '@call-copilot/retrieval':
+        specifier: workspace:*
+        version: link:../../packages/retrieval
     devDependencies:
       '@types/node':
         specifier: 22.20.0
@@ -78,10 +81,20 @@ importers:
         version: 5.9.3
 
   packages/retrieval:
+    dependencies:
+      '@call-copilot/indexer':
+        specifier: workspace:*
+        version: link:../indexer
     devDependencies:
+      '@types/node':
+        specifier: 22.20.0
+        version: 22.20.0
       typescript:
         specifier: 5.9.3
         version: 5.9.3
+      vitest:
+        specifier: 2.1.9
+        version: 2.1.9(@types/node@22.20.0)
 
   spikes/01-audio-capture: {}
 

@@ -41,3 +41,16 @@ After `pnpm build`, `pnpm exec ccinspect <path>` also works (pnpm generates a `.
 - **Secret findings never print the matched value**, only the file, line and rule name.
 - **Exit code is 1 only when the given path cannot be resolved as a directory.** Finding excluded
   files or secrets in a normal run is not a CLI failure.
+
+## ccsearch
+
+Asks the local keyword index a question and prints the code it finds, with timings. It makes no
+network calls. The index is a copy of the source with detected secrets redacted, stored in your
+app-data folder.
+
+```bash
+node apps/cli/dist/search.js <path-to-a-repository> "where is authentication enforced?"
+```
+
+Pass `--rebuild` after files change, and `--prefer plugins/acme-` to rank your own code above
+third-party code in the same repository.

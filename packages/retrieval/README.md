@@ -1,9 +1,15 @@
 # @call-copilot/retrieval
 
-Retrieval and evidence validation from [docs/DESIGN.md](../../docs/DESIGN.md) §8: parallel
-exact-identifier, BM25 (SQLite FTS5) and semantic search within one index generation; merge and
-dedupe; one bounded relation expansion (imports, definitions, callers, config, tests); evidence
-pack of ~8–12 chunks within a token budget; request-local source IDs; citation validation against
-the supplied pack.
+Local search over one repository, from [docs/DESIGN.md](../../docs/DESIGN.md) §6 and §8. No network
+calls and no native packages: it uses Node's bundled SQLite with FTS5.
 
-Returns only evidence from the requested repository and generation. Status: placeholder.
+- `buildIndex(repository, indexFile)` discovers, redacts and chunks the files, then publishes a
+  complete index by renaming it into place.
+- `new RepositoryIndex(indexFile).search(question)` returns ranked excerpts with exact paths and
+  lines, all from one index generation.
+- `prefer: ['plugins/acme-']` ranks the team's own code above checked-in third-party code.
+
+Not built yet: incremental refresh, git snapshots, meaning-based search, relation expansion, evidence
+packs and citation validation. Keyword search misses questions that share no words with the code.
+
+Try it with `ccsearch` in [apps/cli](../../apps/cli/README.md).

@@ -1,7 +1,7 @@
 # Acceptance criteria and quality gates
 
-From [DESIGN.md](DESIGN.md) §11 and §13. Every gate is passed on Windows first, then macOS
-([ADR 0003](adr/0003-platform-baseline-windows-first.md)). Numbers are proposed targets, not
+From [DESIGN.md](DESIGN.md) §11 and §13. Every gate is passed on macOS first, then Windows
+([ADR 0008](adr/0008-mac-first-individual-engineer.md)). Numbers are proposed targets, not
 observed results; each report states hardware, models, corpus, network conditions and error rate.
 
 ## Scenarios
@@ -12,7 +12,7 @@ observed results; each report states hardware, models, corpus, network condition
 - [ ] **AC-04** Duplicate transcript events produce one question; a correction supersedes the earlier answer request.
 - [ ] **AC-05** Every rendered citation resolves to the exact supplied excerpt and generation, including after local edits.
 - [ ] **AC-06** A branch switch cannot combine old-branch evidence with new-branch metadata.
-- [ ] **AC-07** An unavailable answer is identified as unsupported rather than filled in from general programming knowledge.
+- [ ] **AC-07** An unavailable answer is identified as unsupported rather than filled in from general programming knowledge. Recommendations may add general advice only when it is labelled as such (ADR 0008).
 - [ ] **AC-08** Pausing capture stops new audio transmission; stopping closes streams and clears unsaved session state.
 - [ ] **AC-09** Provider failures, lost connectivity, and missing permissions produce visible recoverable states.
 - [ ] **AC-10** The packaged application meets the latency and 60-minute call reliability targets on the supported meeting matrix.

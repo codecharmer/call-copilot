@@ -147,6 +147,18 @@ export type EvidencePack = {
   tokensUsed: number;
 };
 
+/** One technology the project uses, read from its own manifests. Cited as `factId`. */
+export type StackFact = {
+  factId: string;
+  kind: 'platform' | 'runtime' | 'application' | 'plugin' | 'theme' | 'dependency';
+  name: string;
+  version?: string;
+  /** False when `version` is a declared range rather than the installed version. */
+  exact: boolean;
+  /** The file this was read from, relative to the repository root. */
+  path: string;
+};
+
 export type AcceptedQuestion = {
   requestId: string;
   revision: number;
@@ -161,6 +173,9 @@ export type AcceptedQuestion = {
 export type AnswerUsage = {
   inputTokens?: number;
   outputTokens?: number;
+  /** Input tokens served from, and written to, the provider's prompt cache. */
+  cacheReadTokens?: number;
+  cacheWriteTokens?: number;
   provider: string;
   model: string;
 };
@@ -235,6 +250,8 @@ export interface AnswerProvider {
   streamAnswer(input: {
     question: AcceptedQuestion;
     evidence: EvidencePack;
+    /** The project's stack profile; stable for a session so providers can cache it. */
+    stack: readonly StackFact[];
     conversationWindow: TranscriptSegment[];
   }): AsyncIterable<
     | { type: 'answer.sources'; sourceIds: string[] }

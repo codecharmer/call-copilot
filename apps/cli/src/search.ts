@@ -6,13 +6,9 @@
  * answer model, and how fast. It makes no network calls.
  */
 
-import { createHash } from 'node:crypto';
-import { existsSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { buildIndex, RepositoryIndex } from '@call-copilot/retrieval';
+import { openRepository } from './repository.js';
 
 const USAGE = `ccsearch — search a repository with the local keyword index.
 
@@ -27,17 +23,6 @@ Options:
   --prefer PATH  Rank paths starting with PATH higher. Repeat for several.
   --text         Print the matching code as well as its location.
 `;
-
-function defaultIndexPath(repository: string): string {
-  const base =
-    process.platform === 'win32'
-      ? (process.env['APPDATA'] ?? join(homedir(), 'AppData', 'Roaming'))
-      : process.platform === 'darwin'
-        ? join(homedir(), 'Library', 'Application Support')
-        : (process.env['XDG_DATA_HOME'] ?? join(homedir(), '.local', 'share'));
-  const name = createHash('sha256').update(resolve(repository)).digest('hex').slice(0, 16);
-  return join(base, 'call-copilot', `${name}.sqlite`);
-}
 
 async function main(): Promise<void> {
   const { values, positionals } = parseArgs({
@@ -59,20 +44,8 @@ async function main(): Promise<void> {
     return;
   }
 
-  const indexPath = values.index ?? defaultIndexPath(repository);
-  if (values.rebuild || !existsSync(indexPath)) {
-    const built = await buildIndex(repository, indexPath);
-    console.log(
-      `Indexed ${built.files} files (${built.chunks} chunks) in ${Math.round(built.elapsedMs)} ms; ` +
-        `${built.skipped} skipped, ${built.redactions} possible secrets redacted.`,
-    );
-  } else {
-    console.log('Using the saved index. Pass --rebuild if files have changed.');
-  }
-
-  const index = new RepositoryIndex(indexPath);
+  const index = await openRepository(repository, values);
   try {
-    if (index.incomplete) console.log(`!! INCOMPLETE: ${index.incomplete}`);
     for (const question of questions) {
       const startedAt = performance.now();
       const hits = index.search(question, { limit, prefer: values.prefer });

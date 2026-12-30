@@ -6,7 +6,8 @@
   "description": "Diagnostic CLI over @call-copilot/indexer: run repository discovery, exclusions, secret redaction and chunking against a real folder and print what happened. Not a shipped product surface — a dev tool for exercising the ingestion core end to end, especially on Windows where the real filesystem behaves differently than a temp-directory test.",
   "bin": {
     "ccinspect": "./dist/cli.js",
-    "ccsearch": "./dist/search.js"
+    "ccsearch": "./dist/search.js",
+    "ccask": "./dist/ask.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -16,7 +17,9 @@
   },
   "dependencies": {
     "@call-copilot/indexer": "workspace:*",
-    "@call-copilot/retrieval": "workspace:*"
+    "@call-copilot/retrieval": "workspace:*",
+    "@call-copilot/contracts": "workspace:*",
+    "@call-copilot/providers": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "22.20.0",

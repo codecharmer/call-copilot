@@ -7,7 +7,7 @@ is understanding _your_ codebase.
 
 **Status: early Phase 1.** The repository ingestion core is built and tested (discovery, ignore
 rules, exclusions, secret redaction, chunking, identifier splitting, generation manifests), and
-keyword search works from the command line. No UI, no audio, no providers yet. The design lives in [docs/DESIGN.md](docs/DESIGN.md).
+keyword search and typed questions answered by Claude work from the command line. No UI, no audio yet. The design lives in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Platforms
 

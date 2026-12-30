@@ -28,10 +28,11 @@ import {
 } from '@call-copilot/indexer';
 
 import { openDatabase } from './sqlite.js';
+import { StackCollector } from './stack.js';
 import { extractSymbols } from './symbols.js';
 
 /** Bump when the stored layout or its derivation changes. */
-export const INDEX_SCHEMA_VERSION = '1';
+export const INDEX_SCHEMA_VERSION = '2';
 
 const VERSIONS = {
   chunker: '1',
@@ -45,6 +46,9 @@ export type BuildResult = {
   readonly chunks: number;
   readonly skipped: number;
   readonly redactions: number;
+  readonly stackFacts: number;
+  /** Stack facts dropped by the size limit; never hide a non-zero value. */
+  readonly stackFactsOmitted: number;
   /** Set when discovery hit its file limit and the index is incomplete. */
   readonly incomplete?: string;
   readonly elapsedMs: number;
@@ -64,6 +68,7 @@ const SCHEMA = `
     tokens INTEGER NOT NULL,
     text TEXT NOT NULL
   );
+  CREATE TABLE stack (position INTEGER PRIMARY KEY, fact TEXT NOT NULL);
   CREATE VIRTUAL TABLE chunk_fts USING fts5(
     path, symbols, body, split,
     content='', tokenize='porter unicode61'
@@ -89,10 +94,12 @@ export async function buildIndex(repositoryPath: string, indexPath: string): Pro
   // user's app-data folder is already private.
   chmodSync(temporaryPath, 0o600);
   const manifest: ManifestEntry[] = [];
+  const collector = new StackCollector(root.absolute);
   let chunkCount = 0;
   let redactions = 0;
   let notIndexed = skipped.length;
   let generation: string;
+  let stackFacts: number;
 
   try {
     // The file is discarded on any failure, so durability costs buy nothing.
@@ -117,6 +124,7 @@ export async function buildIndex(repositoryPath: string, indexPath: string): Pro
 
       const { text, findings } = redactSecrets(raw);
       redactions += findings.length;
+      collector.visit(file.relativePath, text);
 
       // Hash what was read, not what was stored, so any edit changes the ID.
       const contentHash = hashText(raw);
@@ -159,7 +167,16 @@ export async function buildIndex(repositoryPath: string, indexPath: string): Pro
       });
     }
 
-    generation = generationId(root.absolute, manifest, VERSIONS);
+    // Installed versions come from lockfiles, which are not indexed, so the
+    // profile is part of what identifies a generation.
+    const stack = collector.facts();
+    stackFacts = stack.length;
+    const insertFact = db.prepare('INSERT INTO stack (position, fact) VALUES (?, ?)');
+    stack.forEach((fact, i) => insertFact.run(i, JSON.stringify(fact)));
+    generation = generationId(root.absolute, manifest, {
+      ...VERSIONS,
+      parser: `${VERSIONS.parser}+${hashText(JSON.stringify(stack))}`,
+    });
     const insertMeta = db.prepare('INSERT INTO meta (key, value) VALUES (?, ?)');
     insertMeta.run('schema', INDEX_SCHEMA_VERSION);
     insertMeta.run('generation', generation);
@@ -183,6 +200,8 @@ export async function buildIndex(repositoryPath: string, indexPath: string): Pro
     chunks: chunkCount,
     skipped: notIndexed,
     redactions,
+    stackFacts,
+    stackFactsOmitted: collector.omitted,
     ...(truncated ? { incomplete: truncated.message } : {}),
     elapsedMs: performance.now() - startedAt,
   };

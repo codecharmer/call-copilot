@@ -21,6 +21,12 @@ provider logic through the app and requires pinned, tested model identifiers at 
 - Adapters normalise provider events into the internal `EventType` union; the orchestrator never
   sees provider-specific payloads.
 
+## Update · 2026-12-30
+
+Claude is the first answer adapter, because it is the account the user has. The default is
+`claude-opus-5-6` at low effort, to be confirmed by measuring speed and answer quality on a real
+repository. OpenAI remains possible behind the same contract.
+
 ## Consequences
 
 - Swapping or adding a provider touches one package plus configuration.

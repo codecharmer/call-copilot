@@ -1,6 +1,6 @@
 # Report
 
-## macOS (Intel): both sources captured and separate with headphones; real call pending
+## macOS (Intel): both sources captured, separate with headphones, and working beside Zoom
 
 `pnpm --filter @call-copilot/spike-audio-capture capture:mac` packages a real `.app` from
 [`mac/`](../mac). It opens system output (Electron `loopback`, a Core Audio tap) and the microphone
@@ -16,7 +16,8 @@ It keeps sound levels, never audio.
 | Real microphone                                   | Pass with a USB microphone; the built-in one is silent with the lid closed |
 | Voice stays out of the call source                | Pass: call source was exact zeros during speech                            |
 | Call sound stays out of the microphone            | Pass with headphones, fail on laptop speakers                              |
-| A real call in Zoom, Teams, or Meet               | Not run yet                                                                |
+| Zoom test meeting, Bluetooth headphones           | Pass, short run without a remote person                                    |
+| Teams, Meet, and a real conversation              | Not run yet                                                                |
 | Device change, sleep/wake, 60-minute run          | Not covered yet                                                            |
 
 ### Findings from the first real run
@@ -39,6 +40,16 @@ It keeps sound levels, never audio.
 - Speech reached the microphone at -21 dBFS while the call source stayed at exact zeros.
 - The app showed this run as failed. Its original check used the soft tone, and general noise on the microphone rose by about 13 dB in those seconds. A real leak would have been stronger with the loud tone, which is 40 dB louder, and there was none. The check now requires the loud tone to be at least 40 dB lower on the microphone. Re-scoring all three saved runs gives: closed lid fail, speakers fail, headphones pass.
 - The headset microphone ran at 24 kHz, so the adapter has to resample.
+
+### Zoom test meeting
+
+- 105 seconds with both sources live and no interruptions. Only the call source was active for 2.8 s, only the microphone for 15.2 s, and both for 0.9 s.
+- Level correlation between the sources was -0.04, so neither was leaking into the other.
+- Limits: only levels were kept, so this shows system sound arrived during the meeting, not that Zoom made all of it. Speech clarity gets tested with transcription.
+
+### Recommendation
+
+Use Electron `loopback` plus `getUserMedia` for the macOS `AudioSourceAdapter`; no native helper is needed so far. It needs a microphone picker, a silent-microphone warning, a warning when the user is on speakers, and resampling.
 
 Known limit: `loopback` is everything the Mac plays, not only the meeting app.
 

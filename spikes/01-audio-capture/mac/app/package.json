@@ -1,0 +1,6 @@
+{
+  "name": "call-audio-test",
+  "productName": "Call Audio Test",
+  "version": "0.0.1",
+  "main": "main.cjs"
+}

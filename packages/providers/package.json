@@ -3,11 +3,27 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
-  "description": "Provider adapters: streaming transcription (Deepgram candidate), question classification and answer generation (OpenAI Responses candidate). Configuration, not scattered logic.",
+  "description": "Provider adapters: streaming transcription (Deepgram). Configuration, not scattered logic.",
   "scripts": {
-    "typecheck": "node -e \"\""
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@call-copilot/contracts": "workspace:*"
   },
   "devDependencies": {
-    "typescript": "5.9.3"
-  }
+    "@types/node": "22.20.0",
+    "typescript": "5.9.3",
+    "vitest": "2.1.9"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./src/index.ts",
+  "main": "./dist/index.js"
 }

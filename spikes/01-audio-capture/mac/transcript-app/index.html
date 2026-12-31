@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'"
+    />
+    <title>Call Transcript Test</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font:
+          15px/1.5 -apple-system,
+          sans-serif;
+      }
+      body {
+        max-width: 600px;
+        margin: 28px auto;
+        padding: 0 20px;
+      }
+      h1 {
+        font-size: 22px;
+        margin: 0 0 8px;
+      }
+      button,
+      select {
+        font: inherit;
+        padding: 8px 14px;
+        margin: 0 8px 8px 0;
+        max-width: 100%;
+      }
+      [hidden] {
+        display: none;
+      }
+      #sending {
+        background: #b3261e;
+        color: #fff;
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-weight: 600;
+      }
+      #now {
+        font-size: 20px;
+        font-weight: 600;
+        margin: 16px 0 8px;
+      }
+      #warn {
+        color: light-dark(#a33b00, #ffb084);
+      }
+      label {
+        display: block;
+        margin: 10px 0 2px;
+      }
+      meter {
+        width: 100%;
+        height: 16px;
+      }
+      #transcript p {
+        margin: 6px 0;
+      }
+      .interim {
+        opacity: 0.6;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Call Transcript Test</h1>
+    <p>
+      While transcribing, this app sends <strong>everything your Mac plays</strong> and your
+      microphone to Deepgram, using your key. Use it for test calls only, not client calls. Audio
+      and text are never saved. Only scores and timings are.
+    </p>
+    <p id="sending" hidden>Sending audio to Deepgram</p>
+    <button id="open">Turn on sources</button>
+    <button id="check" hidden>Run the check</button>
+    <button id="free" hidden>Transcribe a test call</button>
+    <button id="stop" hidden>Stop</button>
+    <div id="now" role="status">Put your headphones on, then turn on the sources.</div>
+    <p id="warn" role="alert"></p>
+    <label for="call">Call (everything this Mac plays)</label>
+    <meter id="call" min="-90" max="0" value="-90"></meter>
+    <label for="me">Me (microphone)</label>
+    <meter id="me" min="-90" max="0" value="-90"></meter>
+    <label for="mic">Microphone to use</label>
+    <select id="mic" disabled></select>
+    <ul id="checks"></ul>
+    <div id="transcript"></div>
+    <button id="settings" hidden>Open Privacy settings</button>
+    <script type="module" src="renderer.js"></script>
+  </body>
+</html>

@@ -1,8 +1,8 @@
-// Batches mono samples into 20 ms frames stamped with the shared audio clock.
+// Batches mono samples into short frames (20 ms by default) stamped with the shared audio clock.
 class FrameTap extends AudioWorkletProcessor {
-  constructor() {
+  constructor({ processorOptions }) {
     super();
-    this.size = Math.round(sampleRate * 0.02);
+    this.size = Math.round(sampleRate * (processorOptions?.seconds ?? 0.02));
     this.frame = new Float32Array(this.size);
     this.used = 0;
   }

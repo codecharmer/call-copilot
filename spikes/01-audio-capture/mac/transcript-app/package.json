@@ -1,0 +1,6 @@
+{
+  "name": "call-transcript-test",
+  "productName": "Call Transcript Test",
+  "version": "0.0.1",
+  "main": "main.cjs"
+}

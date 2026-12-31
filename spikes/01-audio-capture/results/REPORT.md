@@ -53,6 +53,21 @@ Use Electron `loopback` plus `getUserMedia` for the macOS `AudioSourceAdapter`; 
 
 Known limit: `loopback` is everything the Mac plays, not only the meeting app.
 
+## macOS (Intel): live transcription, real run pending
+
+`pnpm --filter @call-copilot/spike-audio-capture transcript:mac` packages a second app that streams
+both sources to Deepgram through the adapter in `packages/providers`. Its check plays one known
+sentence on the call side, has the user read another aloud, and scores words right, leaks between
+sources, and the delay from the end of speech to the end of the turn.
+
+| Check                                                        | Outcome     |
+| ------------------------------------------------------------ | ----------- |
+| Whole path in the packaged app, with a stand-in for Deepgram | Pass        |
+| Bad key is recognised, tested against Deepgram               | Pass        |
+| Real speech, both sources                                    | Not run yet |
+
+Settings: `nova-3`, 16 kHz mono, 300 ms endpointing, opted out of Deepgram's model training.
+
 ## Windows
 
 Not run yet. See ../README.md for the checklist.
